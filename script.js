@@ -8,26 +8,55 @@ const isMobile = /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
               || window.innerWidth <= 768;
 
 /* ─── 1. LOADING SCREEN ─────────────────────────────────── */
-window.addEventListener('DOMContentLoaded', () => {
-    const loadingScreen = document.getElementById('loading-screen');
+const loadingScreen = document.getElementById('loading-screen');
+const musicPlayer   = document.getElementById('music-player');
 
+// Connexion très lente : le filet de sécurité CSS (style.css, #loading-screen) a
+// déjà retiré l'écran de chargement et le contenu est affiché — on n'anime plus rien.
+const introSkipped = getComputedStyle(loadingScreen).visibility === 'hidden';
+
+// La feuille AOS est injectée ici plutôt que dans le <head> : AOS masque les
+// éléments animés tant qu'il n'est pas lancé, donc si ce script ne s'exécute pas,
+// la page reste lisible.
+if (!introSkipped) {
+    const link = document.createElement('link');
+    link.rel  = 'stylesheet';
+    link.href = 'vendor/aos.css';
+    document.head.appendChild(link);
+}
+
+function startAnimations() {
+    if (window.AOS) {
+        AOS.init({
+            once:     true,
+            offset:   isMobile ? 30 : 80,
+            duration: isMobile ? 500 : 900,
+            easing:   'ease-out-cubic',
+            disable:  false,
+        });
+    } else {
+        // aos.js n'a pas pu être chargé : on affiche tout, sans animation
+        document.querySelectorAll('[data-aos]').forEach(el => el.classList.add('aos-animate'));
+    }
+}
+
+if (introSkipped) {
+    loadingScreen.remove();
+    musicPlayer.classList.add('is-ready');
+} else {
     // Mobile : intro courte (1.4s) | Desktop : cinématique (2.6s)
-    const delay = isMobile ? 1400 : 2600;
-
+    // (script en defer : le DOM est déjà prêt ici)
     setTimeout(() => {
         loadingScreen.classList.add('hidden');
-
-        setTimeout(() => {
-            AOS.init({
-                once:     true,
-                offset:   isMobile ? 30 : 80,
-                duration: isMobile ? 500 : 900,
-                easing:   'ease-out-cubic',
-                disable:  false,
-            });
-        }, isMobile ? 300 : 700);
-    }, delay);
-});
+        // Les animations démarrent pendant le fondu : plus de « trou » où l'écran de
+        // chargement a disparu mais où le titre est encore invisible.
+        startAnimations();
+        // L'infobulle du bouton musique n'apparaît qu'une fois l'intro terminée
+        musicPlayer.classList.add('is-ready');
+        // Retirer l'écran de chargement (et ses animations infinies) après le fondu
+        loadingScreen.addEventListener('transitionend', () => loadingScreen.remove(), { once: true });
+    }, isMobile ? 1400 : 2600);
+}
 
 /* ─── 4. SCROLL PROGRESS BAR ─────────────────────────────── */
 const progressBar = document.getElementById('scroll-progress');
@@ -60,31 +89,54 @@ window.addEventListener('scroll', () => {
 const mobileMenu = document.getElementById('mobile-menu');
 const navLinks   = document.querySelector('.nav-links');
 
+function setMenu(open) {
+    mobileMenu.classList.toggle('active', open);
+    navLinks.classList.toggle('active', open);
+    mobileMenu.setAttribute('aria-expanded', String(open));
+    mobileMenu.setAttribute('aria-label', open ? 'Fermer le menu' : 'Ouvrir le menu');
+}
+
 mobileMenu.addEventListener('click', () => {
-    mobileMenu.classList.toggle('active');
-    navLinks.classList.toggle('active');
+    setMenu(!navLinks.classList.contains('active'));
 });
 
 document.querySelectorAll('.nav-links li a').forEach(link => {
-    link.addEventListener('click', () => {
-        mobileMenu.classList.remove('active');
-        navLinks.classList.remove('active');
-    });
+    link.addEventListener('click', () => setMenu(false));
 });
 
-/* ─── 6. DUAL COUNTDOWN TIMERS ─────────────────────────── */
-function startCountdown(targetDate, ids, containerId, doneMsg) {
+// Fermer avec Échap ou en touchant en dehors du menu
+document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && navLinks.classList.contains('active')) {
+        setMenu(false);
+        mobileMenu.focus();
+    }
+});
+
+document.addEventListener('click', e => {
+    if (navLinks.classList.contains('active') && !e.target.closest('.navbar')) {
+        setMenu(false);
+    }
+});
+
+/* ─── 6. COUNTDOWN ─────────────────────────────────────── */
+// Le jour J, le compteur laisse place à un message ; le lendemain, le bandeau disparaît.
+function startCountdown(targetDate, ids, containerId, doneMsg, dayEndDate) {
     const target   = new Date(targetDate).getTime();
+    const dayEnd   = new Date(dayEndDate).getTime();
     const elements = ids.map(id => document.getElementById(id));
     let   interval;
 
     function update() {
-        const gap = target - Date.now();
+        const now = Date.now();
+        const gap = target - now;
 
         if (gap < 0) {
             clearInterval(interval);
             const container = document.getElementById(containerId);
-            if (container) {
+            if (!container) return;
+            if (now > dayEnd) {
+                container.closest('.countdown-bar').hidden = true;
+            } else {
                 container.innerHTML = '<span class="countdown-done">' + doneMsg + '</span>';
             }
             return;
@@ -112,17 +164,12 @@ function startCountdown(targetDate, ids, containerId, doneMsg) {
 // on fixe l'offset explicitement pour que le compte à rebours soit correct
 // quel que soit le fuseau horaire du visiteur.
 
-// Countdown 1 : La Dot — 28 Nov 2026, 10h, Yamoussoukro
-startCountdown('2026-11-28T10:00:00Z',
+// Mariage Civil — 20 Fév 2027, 14h, Abidjan
+startCountdown('2027-02-20T14:00:00Z',
     ['days', 'hours', 'minutes', 'seconds'],
     'countdown',
-    'Le grand jour est arrivé ! ✨');
-
-// Countdown 2 : Mariage Civil — 20 Fév 2027, 14h, Abidjan
-startCountdown('2027-02-20T14:00:00Z',
-    ['days2', 'hours2', 'minutes2', 'seconds2'],
-    'countdown-civil',
-    'Le mariage civil, c\'est maintenant ! 💍');
+    'Le mariage civil, c\'est maintenant ! 💍',
+    '2027-02-20T23:59:59Z');
 
 /* ─── 7. SMOOTH SCROLL ──────────────────────────────────── */
 document.querySelectorAll('a[href^="#"]').forEach(anchor => {
@@ -137,58 +184,61 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
 });
 
 /* ─── 8. MUSIC PLAYER ───────────────────────────────────── */
-const musicBtn  = document.getElementById('music-toggle');
-const bgMusic   = document.getElementById('bg-music');
-const musicIcon = document.getElementById('music-icon');
-let   isPlaying        = false;
-let   userPaused       = false;
-let   autoplayAttempts = 0;
-const MAX_AUTOPLAY_ATTEMPTS = 10;
+const musicBtn   = document.getElementById('music-toggle');
+const bgMusic    = document.getElementById('bg-music');
+const musicIcon  = document.getElementById('music-icon');
+const musicLabel = document.querySelector('.music-label');
+let   userPaused     = false;
+let   resumeOnReturn = false;
 
-// Réglage du volume (très doux en fond)
-bgMusic.volume = 0.07;
+// Volume très doux. Attention : iOS ignore cette valeur (le volume y est celui du téléphone).
+bgMusic.volume = 0.05;
 
+// L'interface suit l'état réel du lecteur (pause imposée par un appel entrant,
+// chargement en cours, erreur réseau…) au lieu d'une variable qui pouvait diverger.
 function setPlayingState(playing) {
-    isPlaying = playing;
     musicIcon.textContent = playing ? '⏸' : '♪';
     musicBtn.classList.toggle('playing', playing);
+    musicBtn.setAttribute('aria-pressed', String(playing));
+    musicLabel.textContent = playing ? '🎵 Appuyez pour couper' : '🎵 Appuyez pour la musique';
 }
+
+bgMusic.addEventListener('play',    () => setPlayingState(true));
+bgMusic.addEventListener('playing', () => setPlayingState(true));
+bgMusic.addEventListener('pause',   () => setPlayingState(false));
+bgMusic.querySelector('source').addEventListener('error', () => setPlayingState(false));
 
 function playMusic() {
     userPaused = false;
-    bgMusic.play().then(() => setPlayingState(true)).catch(() => {});
+    return bgMusic.play();
 }
 
 function pauseMusic() {
     userPaused = true;
     bgMusic.pause();
-    setPlayingState(false);
 }
 
-// Bouton play/pause manuel
+// Pas de lecture automatique : la musique ne démarre que sur le bouton.
 musicBtn.addEventListener('click', () => {
-    if (isPlaying) {
-        pauseMusic();
+    if (bgMusic.paused) {
+        playMusic().catch(() => {});
     } else {
-        playMusic();
+        pauseMusic();
     }
 });
 
-musicBtn.setAttribute('title', 'Don\'t Play with me — Thompsxn Therapy');
+// Couper quand l'invité quitte l'onglet (retour sur WhatsApp…), reprendre au retour
+document.addEventListener('visibilitychange', () => {
+    if (document.hidden && !bgMusic.paused) {
+        resumeOnReturn = true;
+        bgMusic.pause();
+    } else if (!document.hidden && resumeOnReturn) {
+        resumeOnReturn = false;
+        if (!userPaused) bgMusic.play().catch(() => {});
+    }
+});
 
-// Lancer la musique automatiquement dès que possible.
-// Les navigateurs bloquent l'autoplay sans interaction : on réessaie un nombre
-// limité de fois, et on s'arrête dès que l'utilisateur a mis en pause manuellement
-// (sinon une tentative programmée avant la pause pouvait relancer le son après coup).
-function autoPlayMusic() {
-    if (userPaused || isPlaying || autoplayAttempts >= MAX_AUTOPLAY_ATTEMPTS) return;
-    autoplayAttempts++;
-    bgMusic.play().then(() => setPlayingState(true)).catch(() => {
-        setTimeout(autoPlayMusic, 500);
-    });
-}
-
-autoPlayMusic();
+setPlayingState(false);
 
 /* ─── 10. RSVP FORM ─────────────────────────────────────── */
 const rsvpForm    = document.getElementById('rsvp-form');
@@ -199,10 +249,15 @@ const guestDisplay= document.getElementById('guest-display');
 const guestInput  = document.getElementById('guest-input');
 const submitBtn   = document.querySelector('.btn-rsvp-submit');
 const submitText  = document.getElementById('btn-submit-text');
+const nameInput   = document.getElementById('rsvp-name');
+const phoneInput  = document.getElementById('rsvp-phone');
+const groupSelect = document.getElementById('rsvp-groupe');
 let   guestCount  = 1;
 let   guestPulseTimeout = null;
 const GUEST_MIN = 1;
 const GUEST_MAX = 20;
+const SUBMIT_LABEL   = 'Confirmer ma Présence ✦';
+const RSVP_TIMEOUT_MS = 30000;
 
 // ── Compteur de personnes ──
 function updateGuestCounter() {
@@ -232,55 +287,83 @@ guestPlus.addEventListener('click', () => {
 
 updateGuestCounter();
 
-// ── Soumission via Formspree (AJAX) ──
-if (rsvpForm) {
-    rsvpForm.addEventListener('submit', async (e) => {
-        e.preventDefault();
-
-        // Validation : au moins un événement coché
-        const checked = rsvpForm.querySelectorAll('input[name="evenements"]:checked');
-        if (checked.length === 0) {
-            showFormError('Veuillez sélectionner au moins un événement.');
-            return;
-        }
-
-        // Désactiver le bouton
-        submitBtn.disabled = true;
-        submitText.textContent = 'Envoi en cours…';
-
-        const data = new FormData(rsvpForm);
-
-        try {
-            const response = await fetch(rsvpForm.action, {
-                method:  'POST',
-                body:    data,
-                headers: { 'Accept': 'application/json' },
-            });
-
-            if (response.ok) {
-                // Succès
-                rsvpForm.style.animation = 'fadeOutForm 0.4s ease forwards';
-                setTimeout(() => {
-                    rsvpForm.style.display    = 'none';
-                    rsvpSuccess.style.display = 'block';
-                    rsvpSuccess.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                    rsvpSuccess.focus();
-                }, 400);
-            } else {
-                const json = await response.json();
-                if (json.errors) {
-                    showFormError('Une erreur est survenue. Vérifiez vos informations.');
-                }
-                submitBtn.disabled = false;
-                submitText.textContent = 'Confirmer ma Présence ✦';
-            }
-        } catch {
-            showFormError('Erreur réseau. Vérifiez votre connexion et réessayez.');
-            submitBtn.disabled = false;
-            submitText.textContent = 'Confirmer ma Présence ✦';
-        }
-    });
+// ── « — Sélectionnez — » affiché en gris tant qu'aucun groupe n'est choisi ──
+function updateSelectPlaceholder() {
+    groupSelect.classList.toggle('placeholder-selected', !groupSelect.value);
 }
+groupSelect.addEventListener('change', updateSelectPlaceholder);
+updateSelectPlaceholder();
+
+// Effacer le message d'erreur dès que l'invité corrige sa saisie
+rsvpForm.querySelectorAll('input, select, textarea').forEach(field => {
+    field.addEventListener('input', clearFormError);
+    field.addEventListener('change', clearFormError);
+});
+
+// ── Soumission via Formspree (AJAX) ──
+rsvpForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    // Validation : nom non vide, numéro plausible
+    if (!nameInput.value.trim()) {
+        showFormError('Veuillez indiquer votre nom.');
+        nameInput.focus();
+        return;
+    }
+    // Espaces, points, tirets et parenthèses acceptés : on ne compte que les chiffres
+    if (phoneInput.value.replace(/\D/g, '').length < 8) {
+        showFormError('Numéro WhatsApp incomplet.');
+        phoneInput.focus();
+        return;
+    }
+
+    clearFormError();
+    submitBtn.disabled = true;
+    submitText.textContent = 'Envoi en cours…';
+
+    // Sans délai maximum, une connexion mobile bloquée laissait le bouton sur
+    // « Envoi en cours… » indéfiniment.
+    const ctrl  = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), RSVP_TIMEOUT_MS);
+    let   sent  = false;
+
+    try {
+        const response = await fetch(rsvpForm.action, {
+            method:  'POST',
+            body:    new FormData(rsvpForm),
+            headers: { 'Accept': 'application/json' },
+            signal:  ctrl.signal,
+        });
+
+        if (response.ok) {
+            // Succès
+            sent = true;
+            rsvpForm.style.animation = 'fadeOutForm 0.4s ease forwards';
+            setTimeout(() => {
+                rsvpForm.style.display = 'none';
+                // Le titre « Confirmez votre Présence » et son sous-titre n'ont plus lieu d'être
+                document.querySelectorAll('.rsvp-wrapper .section-title, .rsvp-subtitle')
+                    .forEach(el => el.style.display = 'none');
+                rsvpSuccess.style.display = 'block';
+                rsvpSuccess.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                rsvpSuccess.focus();
+            }, 400);
+        } else {
+            // Toute réponse d'erreur affiche un message, qu'elle contienne `errors` ou non
+            showFormError('Votre réponse n\'a pas pu être enregistrée. Réessayez ou écrivez-nous sur WhatsApp.');
+        }
+    } catch (err) {
+        showFormError(err.name === 'AbortError'
+            ? 'La connexion est lente : votre réponse a peut-être été envoyée. En cas de doute, confirmez-nous sur WhatsApp.'
+            : 'Erreur réseau. Vérifiez votre connexion et réessayez.');
+    } finally {
+        clearTimeout(timer);
+        if (!sent) {
+            submitBtn.disabled = false;
+            submitText.textContent = SUBMIT_LABEL;
+        }
+    }
+});
 
 function showFormError(msg) {
     let err = document.getElementById('form-error');
@@ -294,6 +377,11 @@ function showFormError(msg) {
     err.textContent = msg;
 }
 
+function clearFormError() {
+    const err = document.getElementById('form-error');
+    if (err) err.remove();
+}
+
 // Animation fadeOut du formulaire
 (function () {
     const s = document.createElement('style');
@@ -303,30 +391,67 @@ function showFormError(msg) {
     document.head.appendChild(s);
 })();
 
-/* ─── 12. COLOUR SWATCH TOOLTIPS ────────────────────────── */
-document.querySelectorAll('.color-swatch').forEach(swatch => {
-    swatch.addEventListener('mouseenter', function () {
-        const tip = document.createElement('div');
-        tip.textContent = this.title;
-        Object.assign(tip.style, {
-            position:   'absolute',
-            background: 'var(--dark-brown)',
-            color:      'var(--gold-solid)',
-            padding:    '3px 10px',
-            borderRadius: '4px',
-            fontSize:   '0.72rem',
-            pointerEvents: 'none',
-            zIndex:     '1000',
-            whiteSpace: 'nowrap',
-            transform:  'translateX(-50%)',
-            marginTop:  '6px',
+/* ─── 11. GALERIE : VISIONNEUSE ─────────────────────────── */
+// Sans <dialog> (très vieux navigateurs), les liens ouvrent simplement la grande photo.
+const lightbox     = document.getElementById('lightbox');
+const galleryLinks = [...document.querySelectorAll('.gallery-item')];
+
+if (lightbox && typeof lightbox.showModal === 'function' && galleryLinks.length) {
+    const lbImg    = lightbox.querySelector('img');
+    const lbSource = lightbox.querySelector('source');
+    const lbCount  = lightbox.querySelector('.lb-count');
+    let   current  = 0;
+
+    function showPhoto(i) {
+        current = (i + galleryLinks.length) % galleryLinks.length;
+        const link = galleryLinks[current];
+        const src  = link.getAttribute('href');
+        if (lbImg.getAttribute('src') !== src) lbImg.classList.add('is-loading');
+        lbSource.srcset = link.dataset.webp;
+        lbImg.src = src;
+        lbImg.alt = link.querySelector('img').alt;
+        lbCount.textContent = (current + 1) + ' / ' + galleryLinks.length;
+    }
+
+    lbImg.addEventListener('load',  () => lbImg.classList.remove('is-loading'));
+    lbImg.addEventListener('error', () => lbImg.classList.remove('is-loading'));
+
+    galleryLinks.forEach((link, i) => {
+        link.addEventListener('click', e => {
+            e.preventDefault();
+            showPhoto(i);
+            lightbox.showModal();
+            document.body.style.overflow = 'hidden';
         });
-        this.style.position = 'relative';
-        this.appendChild(tip);
     });
 
-    swatch.addEventListener('mouseleave', function () {
-        const tip = this.querySelector('div');
-        if (tip) tip.remove();
+    lightbox.querySelector('.lb-prev').addEventListener('click', () => showPhoto(current - 1));
+    lightbox.querySelector('.lb-next').addEventListener('click', () => showPhoto(current + 1));
+    lightbox.querySelector('.lb-close').addEventListener('click', () => lightbox.close());
+
+    // Un clic sur le fond sombre (hors photo et boutons) ferme la visionneuse
+    lightbox.addEventListener('click', e => {
+        if (e.target === lightbox || e.target === lightbox.querySelector('.lb-figure')) lightbox.close();
     });
-});
+
+    lightbox.addEventListener('keydown', e => {
+        if (e.key === 'ArrowLeft')  showPhoto(current - 1);
+        if (e.key === 'ArrowRight') showPhoto(current + 1);
+    });
+
+    // Balayage gauche/droite sur téléphone
+    let touchX = null;
+    lightbox.addEventListener('touchstart', e => { touchX = e.touches[0].clientX; }, { passive: true });
+    lightbox.addEventListener('touchend', e => {
+        if (touchX === null) return;
+        const dx = e.changedTouches[0].clientX - touchX;
+        touchX = null;
+        if (Math.abs(dx) > 50) showPhoto(current + (dx < 0 ? 1 : -1));
+    }, { passive: true });
+
+    // Échap ferme nativement le <dialog> ; on rend le défilement et le focus à la vignette
+    lightbox.addEventListener('close', () => {
+        document.body.style.overflow = '';
+        galleryLinks[current].focus({ preventScroll: true });
+    });
+}

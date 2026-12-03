@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Rufos & Prisca — Célébration d'Amour</title>
-    <meta name="description" content="Vous êtes cordialement invités à célébrer notre union. Dot à Yamoussoukro le 28 Nov 2026 · Mariage Civil à Abidjan le 20 Fév 2027.">
+    <meta name="description" content="Vous êtes cordialement invités à célébrer notre union. Mariage Civil à Abidjan le 20 Fév 2027.">
 
     <!-- Ne pas indexer : page privée destinée à être partagée directement (WhatsApp lit quand même og:*) -->
     <meta name="robots" content="noindex, nofollow">
@@ -22,12 +22,18 @@
     <!-- WhatsApp / Open Graph Preview -->
     <meta property="og:type"        content="website">
     <meta property="og:title"       content="💍 Rufos &amp; Prisca — Invitation au Mariage">
-    <meta property="og:description" content="Nous vous invitons à célébrer notre union ! Dot le 28 Nov 2026 à Yamoussoukro · Mariage Civil le 20 Fév 2027 à Abidjan.">
-    <meta property="og:image"       content="https://r-p-invitation.vercel.app/og-preview.png">
+    <meta property="og:description" content="Nous vous invitons à célébrer notre union ! Mariage Civil le 20 Fév 2027 à Abidjan — Cocody.">
+    <!-- Photo du shooting (IMG_3272), JPEG ~130 Ko : WhatsApp ignore les aperçus trop lourds (l'ancien PNG faisait 950 Ko).
+         ?v=2 : nouvelle adresse pour que les réseaux ne ressortent pas l'ancienne image en cache. -->
+    <meta property="og:image"       content="https://r-p-invitation.vercel.app/og-preview.jpg?v=2">
+    <meta property="og:image:type"  content="image/jpeg">
     <meta property="og:image:width"  content="1200">
     <meta property="og:image:height" content="630">
+    <meta property="og:image:alt"   content="Rufos et Prisca en tenue traditionnelle africaine">
+    <meta property="og:site_name"   content="Rufos &amp; Prisca">
     <meta property="og:url"         content="https://r-p-invitation.vercel.app/">
     <meta property="og:locale"      content="fr_FR">
+    <meta name="twitter:card"       content="summary_large_image">
 
     <!-- DNS Prefetch pour chargement rapide -->
     <link rel="dns-prefetch" href="https://fonts.googleapis.com">
@@ -39,14 +45,28 @@
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;1,400&family=Montserrat:wght@400;600;700&family=Great+Vibes&family=Cinzel:wght@400;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
     <noscript><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;1,400&family=Montserrat:wght@400;600;700&family=Great+Vibes&family=Cinzel:wght@400;700&display=swap" rel="stylesheet"></noscript>
 
-    <!-- AOS Animation Library — hébergée localement (plus de dépendance CDN tierce), chargement non bloquant -->
-    <link href="vendor/aos.css" rel="stylesheet" media="print" onload="this.media='all'">
-    <noscript><link href="vendor/aos.css" rel="stylesheet"></noscript>
+    <!-- AOS Animation Library — hébergée localement. Sa feuille de style est injectée par script.js :
+         si le JS ne s'exécute pas, rien ne reste masqué (AOS cache les éléments tant qu'il n'est pas lancé). -->
 
     <link rel="stylesheet" href="style.css">
+    <noscript><style>#loading-screen { display: none; }</style></noscript>
 </head>
 
 <body>
+
+    <!-- ═══════════════════════════════════════ -->
+    <!--         FLOATING MUSIC PLAYER           -->
+    <!-- ═══════════════════════════════════════ -->
+    <!-- Pas de lecture automatique : la musique ne démarre que si l'invité appuie sur le bouton -->
+    <div id="music-player" class="music-player">
+        <span class="music-label" aria-hidden="true">🎵 Appuyez pour la musique</span>
+        <button type="button" id="music-toggle" class="music-btn" aria-label="Musique d'ambiance" aria-pressed="false" title="Don't Play with me — Thompsxn Therapy">
+            <span class="music-icon" id="music-icon" aria-hidden="true">♪</span>
+        </button>
+        <audio id="bg-music" loop preload="none">
+            <source src="music.mp3" type="audio/mpeg">
+        </audio>
+    </div>
 
     <!-- ═══════════════════════════════════════ -->
     <!--              LOADING SCREEN             -->
@@ -75,18 +95,19 @@
     <header class="header">
         <nav class="navbar">
             <div class="logo">R & P</div>
-            <ul class="nav-links">
+            <ul class="nav-links" id="nav-menu">
                 <li><a href="#home">Accueil</a></li>
                 <li><a href="#couple">L'Histoire</a></li>
                 <li><a href="#events">Célébrations</a></li>
                 <li><a href="#dresscode">Tenue</a></li>
+                <li><a href="#galerie">Photos</a></li>
                 <li><a href="#rsvp" class="btn-nav">RSVP</a></li>
             </ul>
-            <div class="menu-toggle" id="mobile-menu">
-                <span class="bar"></span>
-                <span class="bar"></span>
-                <span class="bar"></span>
-            </div>
+            <button type="button" class="menu-toggle" id="mobile-menu" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="nav-menu">
+                <span class="bar" aria-hidden="true"></span>
+                <span class="bar" aria-hidden="true"></span>
+                <span class="bar" aria-hidden="true"></span>
+            </button>
         </nav>
     </header>
 
@@ -114,9 +135,7 @@
                     <span class="divider-line"></span>
                 </div>
 
-                <p class="date">28 · 11 · 2026</p>
-                <p class="sub-date">Dot à Yamoussoukro</p>
-                <p class="date date-secondary">20 · 02 · 2027</p>
+                <p class="date">20 · 02 · 2027</p>
                 <p class="sub-date">Mariage Civil à Abidjan</p>
 
                 <a href="#couple" class="scroll-down" aria-label="Défiler vers le bas">
@@ -129,10 +148,10 @@
     <!-- ═══════════════════════════════════════ -->
     <!--           COUNTDOWN BANNER              -->
     <!-- ═══════════════════════════════════════ -->
-    <!-- Countdown 1 : La Dot -->
+    <!-- Countdown : Mariage Civil -->
     <div class="countdown-bar" data-aos="fade-up" data-aos-duration="800">
         <div class="container countdown-flex">
-            <span class="countdown-label">La Dot à Yamoussoukro :</span>
+            <span class="countdown-label">Mariage Civil à Abidjan&nbsp;:</span>
             <div id="countdown" class="countdown-timer">
                 <div class="countdown-item">
                     <span id="days">--</span>
@@ -157,34 +176,6 @@
         </div>
     </div>
 
-    <!-- Countdown 2 : Mariage Civil -->
-    <div class="countdown-bar countdown-bar-civil" data-aos="fade-up" data-aos-duration="800" data-aos-delay="200">
-        <div class="container countdown-flex">
-            <span class="countdown-label">Mariage Civil à Abidjan :</span>
-            <div id="countdown-civil" class="countdown-timer">
-                <div class="countdown-item">
-                    <span id="days2">--</span>
-                    <small>Jours</small>
-                </div>
-                <span class="countdown-sep" aria-hidden="true">:</span>
-                <div class="countdown-item">
-                    <span id="hours2">--</span>
-                    <small>Heures</small>
-                </div>
-                <span class="countdown-sep" aria-hidden="true">:</span>
-                <div class="countdown-item">
-                    <span id="minutes2">--</span>
-                    <small>Min</small>
-                </div>
-                <span class="countdown-sep" aria-hidden="true">:</span>
-                <div class="countdown-item">
-                    <span id="seconds2">--</span>
-                    <small>Sec</small>
-                </div>
-            </div>
-        </div>
-    </div>
-
     <!-- ═══════════════════════════════════════ -->
     <!--           NOTRE HISTOIRE                -->
     <!-- ═══════════════════════════════════════ -->
@@ -193,10 +184,10 @@
             <div class="story-layout">
                 <div class="story-content" data-aos="fade-right" data-aos-duration="1200">
                     <span class="tiny-heading">Alliance Royale</span>
-                    <h2 class="section-title-left">L'Union du Super Aigle &amp; de l'Éléphant</h2>
+                    <h2 class="section-title-left">L'Union du Super&nbsp;Aigle &amp;&nbsp;de l'Éléphant</h2>
 
                     <p>C'est à Abidjan que nos regards se sont croisés. Ce qui n'était qu'un simple échange
-                        est devenu une évidence : <strong>Rufos</strong>, digne fils Yoruba et Bété,
+                        est devenu une évidence&nbsp;: <strong>Rufos</strong>, digne fils Yoruba et Bété,
                         et <strong>Prisca</strong>, perle Akan, unissent leurs destins.</p>
 
                     <p>Au croisement des traditions, entre la majesté de l'Agbada et l'élégance du Kita,
@@ -214,8 +205,13 @@
 
                 <div class="story-visual" data-aos="fade-left" data-aos-duration="1200">
                     <div class="visual-bg"></div>
-                    <div class="visual-img"></div>
-                    <span class="visually-hidden">Portrait de Rufos et Prisca.</span>
+                    <!-- Photo du shooting (IMG_3273), 900 px : WebP (~120 Ko) + JPEG de secours pour les vieux iPhone -->
+                    <picture>
+                        <source srcset="story-couple.webp" type="image/webp">
+                        <img class="visual-img" src="story-couple.jpg" width="900" height="900"
+                             loading="lazy" decoding="async"
+                             alt="Rufos et Prisca, complices et souriants, en tenue traditionnelle assortie">
+                    </picture>
                     <div class="visual-accent"></div>
                     <div class="visual-frame-corner vtl" aria-hidden="true"></div>
                     <div class="visual-frame-corner vbr" aria-hidden="true"></div>
@@ -235,7 +231,7 @@
             <div data-aos="zoom-in" data-aos-duration="1400">
                 <div class="proverb-ornament" aria-hidden="true">✦</div>
                 <blockquote class="proverb-quote">
-                    « Si tu veux aller vite, marche seul.<br>Si tu veux aller loin, marche accompagné. »
+                    «&nbsp;Si tu veux aller vite, marche seul.<br>Si tu veux aller loin, marche accompagné.&nbsp;»
                 </blockquote>
                 <div class="proverb-ornament" aria-hidden="true">✦</div>
                 <cite class="proverb-cite">— Proverbe Africain</cite>
@@ -248,7 +244,7 @@
             <div data-aos="zoom-in" data-aos-duration="1400" data-aos-delay="200">
                 <div class="proverb-ornament" aria-hidden="true">✦</div>
                 <blockquote class="proverb-quote proverb-quote-sm">
-                    « L'amour ne périt jamais. »
+                    «&nbsp;L'amour ne périt jamais.&nbsp;»
                 </blockquote>
                 <div class="proverb-ornament" aria-hidden="true">✦</div>
                 <cite class="proverb-cite">— 1 Corinthiens 13:8</cite>
@@ -263,39 +259,11 @@
     <section id="events" class="events-section section-padding">
         <div class="container">
             <h2 class="section-title center-text" data-aos="fade-up">Le Programme</h2>
-            <p class="section-subtitle center-text" data-aos="fade-up">Deux dates, deux lieux, un seul amour.</p>
+            <p class="section-subtitle center-text" data-aos="fade-up">Une date, un lieu, un seul amour.</p>
 
             <div class="events-container">
-                <!-- Event 1 : La Dot -->
-                <div class="event-ticket gold-ticket" data-aos="flip-up" data-aos-duration="1000">
-                    <div class="ticket-glow" aria-hidden="true"></div>
-                    <div class="ticket-stub">
-                        <span class="ticket-date-number">28</span>
-                        <span class="ticket-date-month">NOV</span>
-                        <span class="ticket-year">2026</span>
-                    </div>
-                    <div class="ticket-body">
-                        <h3>La Dot</h3>
-                        <a href="https://maps.google.com/?q=Yamoussoukro,+C%C3%B4te+d'Ivoire" target="_blank" rel="noopener" class="location-icon location-link">Yamoussoukro <span class="map-hint">→ Voir sur la carte</span></a>
-                        <p class="details-text">Une célébration de nos racines. La famille, la tradition et la joie
-                            seront à l'honneur.</p>
-                        <div class="ticket-footer">
-                            <span>Chic & Élégant</span>
-                            <span class="time">10:00</span>
-                        </div>
-                        <div class="calendar-buttons">
-                            <a href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=Dot+Traditionnelle+-+Rufos+%26+Prisca&dates=20261128T100000/20261128T200000&location=Yamoussoukro,+C%C3%B4te+d'Ivoire&details=C%C3%A9l%C3%A9bration+de+la+Dot+Traditionnelle+de+Rufos+%26+Prisca.+Dress+code+%3A+Chic+%26+%C3%89l%C3%A9gant" target="_blank" rel="noopener" class="btn-calendar">
-                                Google Calendar
-                            </a>
-                            <a href="data:text/calendar;charset=utf-8,BEGIN:VCALENDAR%0AVERSION:2.0%0ABEGIN:VEVENT%0ADTSTART:20261128T100000%0ADTEND:20261128T200000%0ASUMMARY:Dot Traditionnelle - Rufos %26 Prisca%0ALOCATION:Yamoussoukro%2C Côte d'Ivoire%0ADESCRIPTION:Célébration de la Dot. Dress code: Chic %26 Élégant%0AEND:VEVENT%0AEND:VCALENDAR" download="Dot-Rufos-Prisca.ics" class="btn-calendar btn-calendar-apple">
-                                Apple Calendar
-                            </a>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Event 2 : Mariage Civil -->
-                <div class="event-ticket white-ticket" data-aos="flip-up" data-aos-duration="1000" data-aos-delay="200">
+                <!-- Mariage Civil -->
+                <div class="event-ticket white-ticket" data-aos="flip-up" data-aos-duration="1000">
                     <div class="ticket-glow" aria-hidden="true"></div>
                     <div class="ticket-stub">
                         <span class="ticket-date-number">20</span>
@@ -312,10 +280,12 @@
                             <span class="time">14:00</span>
                         </div>
                         <div class="calendar-buttons">
-                            <a href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=Mariage+Civil+-+Rufos+%26+Prisca&dates=20270220T140000/20270220T230000&location=Cocody,+Abidjan,+C%C3%B4te+d'Ivoire&details=Mariage+Civil+de+Rufos+%26+Prisca.+Dress+code+%3A+Glamour+Chic" target="_blank" rel="noopener" class="btn-calendar">
+                            <!-- ctz : heure d'Abidjan quel que soit le fuseau du calendrier de l'invité -->
+                            <a href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=Mariage+Civil+-+Rufos+%26+Prisca&dates=20270220T140000/20270220T230000&ctz=Africa/Abidjan&location=Cocody,+Abidjan,+C%C3%B4te+d'Ivoire&details=Mariage+Civil+de+Rufos+%26+Prisca.+Dress+code+%3A+Glamour+Chic" target="_blank" rel="noopener" class="btn-calendar">
                                 Google Calendar
                             </a>
-                            <a href="data:text/calendar;charset=utf-8,BEGIN:VCALENDAR%0AVERSION:2.0%0ABEGIN:VEVENT%0ADTSTART:20270220T140000%0ADTEND:20270220T230000%0ASUMMARY:Mariage Civil - Rufos %26 Prisca%0ALOCATION:Cocody%2C Abidjan%2C Côte d'Ivoire%0ADESCRIPTION:Mariage Civil. Dress code: Glamour Chic%0AEND:VEVENT%0AEND:VCALENDAR" download="MariageCivil-Rufos-Prisca.ics" class="btn-calendar btn-calendar-apple">
+                            <!-- Vrai fichier .ics (servi en text/calendar) : sur iPhone, ouvre directement « Ajouter au calendrier » -->
+                            <a href="civil.ics" class="btn-calendar btn-calendar-apple">
                                 Apple Calendar
                             </a>
                         </div>
@@ -335,24 +305,6 @@
 
             <div class="dresscode-grid">
                 <div class="dresscode-card" data-aos="fade-up" data-aos-duration="1000">
-                    <div class="dc-header dc-gold">
-                        <span class="dc-date-badge">28 Nov 2026</span>
-                        <h3>La Dot Traditionnelle</h3>
-                        <p>Yamoussoukro</p>
-                    </div>
-                    <div class="dc-body">
-                        <p class="dc-style">✦ Chic &amp; Élégant ✦</p>
-                        <div class="color-palette">
-                            <div class="color-swatch-wrap"><div class="color-swatch" style="background:#D4AF37;" title="Or"></div><span class="swatch-label">Or</span></div>
-                            <div class="color-swatch-wrap"><div class="color-swatch" style="background:#B53E0F;" title="Terracotta"></div><span class="swatch-label">Terracotta</span></div>
-                            <div class="color-swatch-wrap"><div class="color-swatch" style="background:#3E2723;" title="Marron"></div><span class="swatch-label">Marron</span></div>
-                            <div class="color-swatch-wrap"><div class="color-swatch" style="background:#FFF8E7;border:1px solid #ddd;" title="Crème"></div><span class="swatch-label">Crème</span></div>
-                        </div>
-                        <p class="dc-hint">Teintes chaudes · Tissus traditionnels africains bienvenus</p>
-                    </div>
-                </div>
-
-                <div class="dresscode-card" data-aos="fade-up" data-aos-duration="1000" data-aos-delay="200">
                     <div class="dc-header dc-dark">
                         <span class="dc-date-badge">20 Fév 2027</span>
                         <h3>Mariage Civil</h3>
@@ -361,10 +313,10 @@
                     <div class="dc-body">
                         <p class="dc-style">✦ Glamour Chic ✦</p>
                         <div class="color-palette">
-                            <div class="color-swatch-wrap"><div class="color-swatch" style="background:#FFFFFF;border:1px solid #ddd;" title="Blanc"></div><span class="swatch-label">Blanc</span></div>
-                            <div class="color-swatch-wrap"><div class="color-swatch" style="background:#D4AF37;" title="Or"></div><span class="swatch-label">Or</span></div>
-                            <div class="color-swatch-wrap"><div class="color-swatch" style="background:#2E5D4B;" title="Vert bouteille"></div><span class="swatch-label">Vert bouteille</span></div>
-                            <div class="color-swatch-wrap"><div class="color-swatch" style="background:#C0C0C0;" title="Gris perle"></div><span class="swatch-label">Gris perle</span></div>
+                            <div class="color-swatch-wrap"><div class="color-swatch" style="background:#FFFFFF;border:1px solid #ddd;" aria-hidden="true"></div><span class="swatch-label">Blanc</span></div>
+                            <div class="color-swatch-wrap"><div class="color-swatch" style="background:#D4AF37;" aria-hidden="true"></div><span class="swatch-label">Or</span></div>
+                            <div class="color-swatch-wrap"><div class="color-swatch" style="background:#2E5D4B;" aria-hidden="true"></div><span class="swatch-label">Vert bouteille</span></div>
+                            <div class="color-swatch-wrap"><div class="color-swatch" style="background:#C0C0C0;" aria-hidden="true"></div><span class="swatch-label">Gris perle</span></div>
                         </div>
                         <p class="dc-hint">Tenue de gala · Élégance raffinée exigée</p>
                     </div>
@@ -374,13 +326,123 @@
     </section>
 
     <!-- ═══════════════════════════════════════ -->
+    <!--           GALERIE PHOTOS                -->
+    <!-- ═══════════════════════════════════════ -->
+    <!-- Photos du shooting : vignettes WebP/JPEG légères ; le lien ouvre la grande version
+         (dans une visionneuse si le JS est actif, sinon directement). Sans données GPS. -->
+    <section id="galerie" class="gallery-section section-padding">
+        <div class="container">
+            <h2 class="section-title center-text" data-aos="fade-up">Nos Moments</h2>
+            <p class="section-subtitle center-text" data-aos="fade-up">Quelques souvenirs en attendant le grand jour</p>
+
+            <ul class="gallery-grid" data-aos="fade-up">
+                <li>
+                    <a class="gallery-item" href="galerie/3136.jpg" data-webp="galerie/3136.webp" style="--pos: 48% 50%;">
+                        <picture>
+                            <source srcset="galerie/3136-mini.webp" type="image/webp">
+                            <img src="galerie/3136-mini.jpg" width="1200" height="800" loading="lazy" decoding="async"
+                                 alt="Rufos et Prisca, souriants à la table d'honneur">
+                        </picture>
+                    </a>
+                </li>
+                <li>
+                    <a class="gallery-item" href="galerie/3157.jpg" data-webp="galerie/3157.webp" style="--pos: 50% 35%;">
+                        <picture>
+                            <source srcset="galerie/3157-mini.webp" type="image/webp">
+                            <img src="galerie/3157-mini.jpg" width="640" height="960" loading="lazy" decoding="async"
+                                 alt="Prisca, rayonnante, parée d'or">
+                        </picture>
+                    </a>
+                </li>
+                <li>
+                    <a class="gallery-item" href="galerie/3162.jpg" data-webp="galerie/3162.webp" style="--pos: 50% 35%;">
+                        <picture>
+                            <source srcset="galerie/3162-mini.webp" type="image/webp">
+                            <img src="galerie/3162-mini.jpg" width="640" height="960" loading="lazy" decoding="async"
+                                 alt="Rufos en tenue traditionnelle blanche et or">
+                        </picture>
+                    </a>
+                </li>
+                <li>
+                    <a class="gallery-item" href="galerie/3126.jpg" data-webp="galerie/3126.webp" style="--pos: 50% 20%;">
+                        <picture>
+                            <source srcset="galerie/3126-mini.webp" type="image/webp">
+                            <img src="galerie/3126-mini.jpg" width="640" height="960" loading="lazy" decoding="async"
+                                 alt="Rufos et Prisca en kente blanc et or">
+                        </picture>
+                    </a>
+                </li>
+                <li>
+                    <a class="gallery-item" href="galerie/3272.jpg" data-webp="galerie/3272.webp" style="--pos: 50% 25%;">
+                        <picture>
+                            <source srcset="galerie/3272-mini.webp" type="image/webp">
+                            <img src="galerie/3272-mini.jpg" width="640" height="960" loading="lazy" decoding="async"
+                                 alt="Rufos et Prisca se regardent en souriant">
+                        </picture>
+                    </a>
+                </li>
+                <li>
+                    <a class="gallery-item" href="galerie/2991.jpg" data-webp="galerie/2991.webp" style="--pos: 50% 15%;">
+                        <picture>
+                            <source srcset="galerie/2991-mini.webp" type="image/webp">
+                            <img src="galerie/2991-mini.jpg" width="640" height="960" loading="lazy" decoding="async"
+                                 alt="Prisca en robe blanche, éventail de plumes à la main">
+                        </picture>
+                    </a>
+                </li>
+                <li>
+                    <a class="gallery-item" href="galerie/3156.jpg" data-webp="galerie/3156.webp" style="--pos: 50% 50%;">
+                        <picture>
+                            <source srcset="galerie/3156-mini.webp" type="image/webp">
+                            <img src="galerie/3156-mini.jpg" width="1200" height="800" loading="lazy" decoding="async"
+                                 alt="Rufos, la main posée sur l'épaule de Prisca">
+                        </picture>
+                    </a>
+                </li>
+                <li>
+                    <a class="gallery-item" href="galerie/3216.jpg" data-webp="galerie/3216.webp" style="--pos: 50% 10%;">
+                        <picture>
+                            <source srcset="galerie/3216-mini.webp" type="image/webp">
+                            <img src="galerie/3216-mini.jpg" width="640" height="960" loading="lazy" decoding="async"
+                                 alt="Rufos et Prisca en kente orange">
+                        </picture>
+                    </a>
+                </li>
+                <li>
+                    <a class="gallery-item" href="galerie/3256.jpg" data-webp="galerie/3256.webp" style="--pos: 50% 20%;">
+                        <picture>
+                            <source srcset="galerie/3256-mini.webp" type="image/webp">
+                            <img src="galerie/3256-mini.jpg" width="640" height="960" loading="lazy" decoding="async"
+                                 alt="Prisca en tenue verte et pagne rayé">
+                        </picture>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- Visionneuse plein écran -->
+    <dialog id="lightbox" class="lightbox" aria-label="Photo agrandie">
+        <figure class="lb-figure">
+            <picture>
+                <source type="image/webp">
+                <img alt="">
+            </picture>
+            <figcaption class="lb-count" aria-live="polite"></figcaption>
+        </figure>
+        <button type="button" class="lb-btn lb-prev" aria-label="Photo précédente">‹</button>
+        <button type="button" class="lb-btn lb-next" aria-label="Photo suivante">›</button>
+        <button type="button" class="lb-btn lb-close" aria-label="Fermer" autofocus>×</button>
+    </dialog>
+
+    <!-- ═══════════════════════════════════════ -->
     <!--              RSVP                       -->
     <!-- ═══════════════════════════════════════ -->
     <section id="rsvp" class="rsvp-section section-padding">
         <div class="container rsvp-wrapper" data-aos="fade-up" data-aos-duration="1200">
 
             <h2 class="section-title">Confirmez votre Présence</h2>
-            <p class="rsvp-deadline">Avant le <strong>22 Novembre 2026</strong></p>
+            <p class="rsvp-subtitle">Mariage&nbsp;Civil · <strong>20&nbsp;Février&nbsp;2027</strong>&nbsp;·&nbsp;Abidjan</p>
 
             <!-- ── Formulaire RSVP ── -->
             <form id="rsvp-form"
@@ -403,7 +465,7 @@
 
                 <!-- Groupe (aide au plan de table) -->
                 <div class="rsvp-field">
-                    <label for="rsvp-groupe">Comment connaissez-vous les mariés ? <span class="optional">(optionnel)</span></label>
+                    <label for="rsvp-groupe">Comment connaissez-vous les mariés&nbsp;? <span class="optional">(optionnel)</span></label>
                     <select id="rsvp-groupe" name="groupe">
                         <option value="" selected>— Sélectionnez —</option>
                         <option value="Famille de Rufos">Famille de Rufos</option>
@@ -416,28 +478,9 @@
                     </select>
                 </div>
 
-                <!-- Événements -->
-                <fieldset class="rsvp-field rsvp-fieldset">
-                    <legend>Je serai présent(e) à <span class="req">*</span></legend>
-                    <div class="event-checkboxes">
-                        <label class="event-check">
-                            <input type="checkbox" name="evenements" value="La Dot — 28 Nov 2026, Yamoussoukro">
-                            <span class="check-box"></span>
-                            <span class="check-label">
-                                <strong>La Dot Traditionnelle</strong>
-                                <small>28 Nov 2026 · Yamoussoukro</small>
-                            </span>
-                        </label>
-                        <label class="event-check">
-                            <input type="checkbox" name="evenements" value="Mariage Civil — 20 Fév 2027, Abidjan">
-                            <span class="check-box"></span>
-                            <span class="check-label">
-                                <strong>Mariage Civil</strong>
-                                <small>20 Fév 2027 · Abidjan — Cocody</small>
-                            </span>
-                        </label>
-                    </div>
-                </fieldset>
+                <!-- Un seul événement : envoyé d'office, même libellé qu'avant pour garder
+                     la colonne « evenements » cohérente dans Formspree -->
+                <input type="hidden" name="evenements" value="Mariage Civil — 20 Fév 2027, Abidjan">
 
                 <!-- Nombre de personnes -->
                 <div class="rsvp-field">
@@ -467,31 +510,31 @@
                 <input type="hidden" name="_subject" value="💍 Nouveau RSVP — Rufos & Prisca">
             </form>
 
-            <!-- ── Liste de cadeaux / Contact ── -->
-            <div class="rsvp-gift-box" data-aos="fade-up" data-aos-delay="200">
-                <p class="gift-intro">Pour la liste de cadeaux ou toute question, n'hésitez pas à nous contacter directement :</p>
-                <div class="gift-contacts">
-                    <a href="https://wa.me/2250703785519" target="_blank" rel="noopener" class="gift-contact-link">
-                        <span class="gift-name">Rufos</span>
-                        <span class="gift-phone">WhatsApp : +225 07 03 78 55 19</span>
-                    </a>
-                    <a href="https://wa.me/2250797645214" target="_blank" rel="noopener" class="gift-contact-link">
-                        <span class="gift-name">Prisca</span>
-                        <span class="gift-phone">WhatsApp : +225 07 97 64 52 14</span>
-                    </a>
-                </div>
-            </div>
-
-            <!-- ── Message de succès ── -->
+            <!-- ── Message de succès (juste après le formulaire, qu'il remplace) ── -->
             <div id="rsvp-success" class="rsvp-success" style="display:none;" aria-live="polite" tabindex="-1">
-                <h3>Merci infiniment !</h3>
+                <h3>Merci infiniment&nbsp;!</h3>
                 <p>Votre présence a été confirmée avec joie.<br>
-                   Nous avons hâte de célébrer avec vous !</p>
+                   Nous avons hâte de célébrer avec vous&nbsp;!</p>
                 <a href="https://wa.me/2250703785519?text=Bonjour%20Rufos%20%26%20Prisca%20!%20Je%20confirme%20ma%20pr%C3%A9sence%20%C3%A0%20votre%20mariage%20%F0%9F%92%8D"
                    target="_blank" rel="noopener" class="btn-whatsapp-confirm">
                     Envoyer une confirmation WhatsApp
                 </a>
                 <div class="success-sig">Rufos &amp; Prisca</div>
+            </div>
+
+            <!-- ── Liste de cadeaux / Contact ── -->
+            <div class="rsvp-gift-box" data-aos="fade-up" data-aos-delay="200">
+                <p class="gift-intro">Pour la liste de cadeaux ou toute question, n'hésitez pas à nous contacter directement&nbsp;:</p>
+                <div class="gift-contacts">
+                    <a href="https://wa.me/2250703785519" target="_blank" rel="noopener" class="gift-contact-link">
+                        <span class="gift-name">Rufos</span>
+                        <span class="gift-phone">WhatsApp&nbsp;: +225&nbsp;07&nbsp;03&nbsp;78&nbsp;55&nbsp;19</span>
+                    </a>
+                    <a href="https://wa.me/2250797645214" target="_blank" rel="noopener" class="gift-contact-link">
+                        <span class="gift-name">Prisca</span>
+                        <span class="gift-phone">WhatsApp&nbsp;: +225&nbsp;07&nbsp;97&nbsp;64&nbsp;52&nbsp;14</span>
+                    </a>
+                </div>
             </div>
 
         </div>
@@ -506,28 +549,15 @@
         <div class="footer-content">
             <div class="footer-logo" data-aos="fade-up" data-aos-duration="800">R & P</div>
             <div class="footer-hearts" aria-hidden="true">♥ &nbsp; ♥ &nbsp; ♥</div>
-            <p class="footer-dates">28 · 11 · 2026 &nbsp;—&nbsp; 20 · 02 · 2027</p>
+            <p class="footer-dates">20 · 02 · 2027 &nbsp;—&nbsp; Abidjan</p>
             <div class="footer-contact">
-                <p>Une question ? Contactez-nous :</p>
+                <p>Une question&nbsp;? Contactez-nous&nbsp;:</p>
                 <a href="https://wa.me/2250703785519" class="footer-whatsapp">WhatsApp</a>
             </div>
             <p>&copy; 2026-2027 Rufos &amp; Prisca. Tous droits réservés.</p>
             <p class="made-with">Fait avec ❤️ pour célébrer l'Amour Africain</p>
         </div>
     </footer>
-
-    <!-- ═══════════════════════════════════════ -->
-    <!--         FLOATING MUSIC PLAYER           -->
-    <!-- ═══════════════════════════════════════ -->
-    <div id="music-player" class="music-player" title="Musique d'ambiance">
-        <span class="music-label">🎵 Appuyez pour couper</span>
-        <button id="music-toggle" class="music-btn" aria-label="Jouer / Mettre en pause la musique">
-            <span class="music-icon" id="music-icon">♪</span>
-        </button>
-        <audio id="bg-music" loop preload="none">
-            <source src="music.mp3" type="audio/mpeg">
-        </audio>
-    </div>
 
     <!-- Scripts -->
     <script src="vendor/aos.js" defer></script>

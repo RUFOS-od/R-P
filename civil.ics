@@ -1,0 +1,15 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Rufos & Prisca//Invitation//FR
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:civil-20270220@r-p-invitation.vercel.app
+DTSTAMP:20260927T000000Z
+DTSTART:20270220T140000Z
+DTEND:20270220T230000Z
+SUMMARY:Mariage Civil - Rufos & Prisca
+LOCATION:Cocody\, Abidjan\, Côte d'Ivoire
+DESCRIPTION:Mariage Civil de Rufos & Prisca. Dress code : Glamour Chic
+END:VEVENT
+END:VCALENDAR

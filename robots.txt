@@ -1,2 +1,19 @@
+# Aperçus de lien autorisés (Messenger, Telegram, X, LinkedIn…) ;
+# tout le reste reste bloqué. La page garde aussi <meta name="robots" content="noindex">.
+User-agent: facebookexternalhit
+Allow: /
+
+User-agent: WhatsApp
+Allow: /
+
+User-agent: TelegramBot
+Allow: /
+
+User-agent: Twitterbot
+Allow: /
+
+User-agent: LinkedInBot
+Allow: /
+
 User-agent: *
 Disallow: /

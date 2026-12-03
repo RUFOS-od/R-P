@@ -1,0 +1,2 @@
+# Les fichiers calendrier doivent garder leurs fins de ligne CRLF (RFC 5545)
+*.ics -text
