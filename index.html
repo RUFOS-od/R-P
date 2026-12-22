@@ -11,11 +11,11 @@
     <meta name="robots" content="noindex, nofollow">
 
     <!-- Favicon -->
-    <link rel="icon" type="image/svg+xml" href="favicon.svg">
-    <link rel="apple-touch-icon" href="touch-icon.png">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg?v=2">
+    <link rel="apple-touch-icon" href="touch-icon.png?v=2">
 
     <!-- Performance & Mobile -->
-    <meta name="theme-color" content="#2A070B">
+    <meta name="theme-color" content="#FDEBD0">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="format-detection" content="telephone=no">
@@ -26,7 +26,7 @@
     <meta property="og:description" content="Samedi 20 février 2027 à Abidjan · 9h Mairie du Plateau · 11h30 Bénédiction nuptiale · 14h Réception à Abobo-Baoulé.">
     <!-- Photo studio retouchée (AH8A8460), JPEG léger : WhatsApp ignore les aperçus trop lourds.
          ?v=3 : nouvelle adresse pour que les réseaux ne ressortent pas l'ancienne image en cache. -->
-    <meta property="og:image"       content="https://r-p-invitation.vercel.app/og-preview.jpg?v=3">
+    <meta property="og:image"       content="https://r-p-invitation.vercel.app/og-preview.jpg?v=4">
     <meta property="og:image:type"  content="image/jpeg">
     <meta property="og:image:width"  content="1200">
     <meta property="og:image:height" content="630">
@@ -60,7 +60,7 @@
 
     <!-- Animations : script.js pose la classe « anim » sur <html>. Sans JS (ou si l'invité a demandé
          moins de mouvement), rien n'est masqué et la page se lit normalement. -->
-    <style>html { background: #2A070B; }</style>
+    <style>html { background: #FDEBD0; }</style>
     <link rel="stylesheet" href="style.css">
     <noscript><style>#loading-screen { display: none; }</style></noscript>
 </head>
@@ -289,27 +289,35 @@
             <header class="section-head">
                 <p class="eyebrow" data-reveal="up">Dress code</p>
                 <h2 class="dc-title" data-split>Glamour Chic</h2>
-                <p class="subtitle" data-reveal="ink">Quatre teintes, votre élégance</p>
+                <p class="subtitle" data-reveal="ink">Six teintes, votre élégance</p>
                 <div data-reveal="draw"><svg class="orn" viewBox="0 0 220 24" aria-hidden="true"><path pathLength="1" d="M0 12h84"/><path pathLength="1" d="M220 12h-84"/><path pathLength="1" class="orn-gem" d="M110 3l9 9-9 9-9-9z"/><path pathLength="1" d="M92 12l5-5 5 5-5 5zM118 12l5-5 5 5-5 5z"/></svg></div>
             </header>
 
-            <!-- Quatre soies : survol, clavier ou toucher pour déployer une couleur -->
-            <div class="silks" role="group" aria-label="Les quatre couleurs du dress code" data-reveal="silks">
-                <button type="button" class="silk is-open" aria-pressed="true" style="--silk: url('soie-vert.webp'); --ink: #F7EBCB;">
-                    <span class="silk-name">Vert bouteille</span>
+            <!-- Six soies aux couleurs du mariage : survol, clavier ou toucher pour déployer une couleur -->
+            <div class="silks" role="group" aria-label="Les six couleurs du dress code" data-reveal="silks">
+                <button type="button" class="silk is-open" aria-pressed="true" style="--silk: url('soie-chocolat.webp'); --ink: #FFFADD; --voile: rgba(33, 18, 13, .6);">
+                    <span class="silk-name">Marron <br>foncé</span>
                     <span class="silk-text">Profond et noble. Superbe en velours ou en satin.</span>
                 </button>
-                <button type="button" class="silk" aria-pressed="false" style="--silk: url('soie-or.webp'); --ink: #2B1A05;">
-                    <span class="silk-name">Or</span>
-                    <span class="silk-text">Lumineux. En robe, en pagne ou par touches de bijoux.</span>
+                <button type="button" class="silk" aria-pressed="false" style="--silk: url('soie-cacao.webp'); --ink: #FFFADD; --voile: rgba(52, 30, 21, .75);">
+                    <span class="silk-name">Marron</span>
+                    <span class="silk-text">Chaud et raffiné. Parfait en costume.</span>
                 </button>
-                <button type="button" class="silk" aria-pressed="false" style="--silk: url('soie-blanc.webp'); --ink: #33271A;">
-                    <span class="silk-name">Blanc</span>
-                    <span class="silk-text">Pur et net. À relever d'or ou de vert.</span>
+                <button type="button" class="silk" aria-pressed="false" style="--silk: url('soie-terracotta.webp'); --ink: #FFFADD; --voile: rgba(120, 44, 14, .85);">
+                    <span class="silk-name">Terracotta</span>
+                    <span class="silk-text">La couleur de la terre. Magnifique en pagne ou en bazin.</span>
                 </button>
-                <button type="button" class="silk" aria-pressed="false" style="--silk: url('soie-gris.webp'); --ink: #1D2022;">
-                    <span class="silk-name">Gris perle</span>
-                    <span class="silk-text">Doux et raffiné. Parfait en costume ou en soie.</span>
+                <button type="button" class="silk" aria-pressed="false" style="--silk: url('soie-orange.webp'); --ink: #2A1610; --voile: rgba(250, 150, 80, .8);">
+                    <span class="silk-name">Orange <br>brûlé</span>
+                    <span class="silk-text">Solaire et joyeux. En robe ou par petites touches.</span>
+                </button>
+                <button type="button" class="silk" aria-pressed="false" style="--silk: url('soie-olive.webp'); --ink: #FFFADD; --voile: rgba(46, 50, 23, .85);">
+                    <span class="silk-name">Vert olive</span>
+                    <span class="silk-text">Frais et naturel. Très beau en bazin, ou en accessoire.</span>
+                </button>
+                <button type="button" class="silk" aria-pressed="false" style="--silk: url('soie-ivoire.webp'); --ink: #321E18; --voile: rgba(255, 250, 221, .7);">
+                    <span class="silk-name">Beige</span>
+                    <span class="silk-text">Doux et lumineux. À relever d'orange ou de marron.</span>
                 </button>
             </div>
 

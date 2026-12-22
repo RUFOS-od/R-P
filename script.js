@@ -33,6 +33,9 @@ if (animated) {
 function openInvitation() {
     if (root.classList.contains('opened')) return;
     root.classList.add('opened');
+    // le crème de l'enveloppe laisse place aux teintes de la page : rebond de défilement et barre du navigateur
+    root.style.background = '#321E18';
+    document.querySelector('meta[name="theme-color"]').content = '#3A100D';
     [...document.body.children].forEach(el => { el.inert = false; });
     startReveals();
     startGoldDust();
@@ -138,7 +141,7 @@ function playEnvelope() {
         anim(scene, [{ translate: '0 0' }, { translate: '0 26vh' }], 3700, 'cubic-bezier(.45, .05, .35, 1)');
         await beat(2250);
 
-        // 4. L'enveloppe se fond dans le bordeaux, et la photo sort du même bordeaux
+        // 4. L'enveloppe se fond dans la lumière, et la photo en sort
         anim(scene, [{ opacity: 1 }, { opacity: 0 }], 1500, 'cubic-bezier(.4, 0, .6, 1)');
         await beat(1000);
         openInvitation();
