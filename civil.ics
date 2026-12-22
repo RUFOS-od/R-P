@@ -5,11 +5,29 @@ CALSCALE:GREGORIAN
 METHOD:PUBLISH
 BEGIN:VEVENT
 UID:civil-20270220@r-p-invitation.vercel.app
-DTSTAMP:20260927T000000Z
+SEQUENCE:1
+DTSTAMP:20261222T000000Z
+DTSTART:20270220T090000Z
+DTEND:20270220T100000Z
+SUMMARY:Mariage civil - Rufos & Prisca
+LOCATION:Mairie du Plateau\, Abidjan
+END:VEVENT
+BEGIN:VEVENT
+UID:benediction-20270220@r-p-invitation.vercel.app
+SEQUENCE:1
+DTSTAMP:20261222T000000Z
+DTSTART:20270220T113000Z
+DTEND:20270220T133000Z
+SUMMARY:Bénédiction nuptiale - Rufos & Prisca
+LOCATION:Église des Assemblées de Dieu Temple Eaux de Vie\, Abidjan
+END:VEVENT
+BEGIN:VEVENT
+UID:reception-20270220@r-p-invitation.vercel.app
+SEQUENCE:1
+DTSTAMP:20261222T000000Z
 DTSTART:20270220T140000Z
-DTEND:20270220T230000Z
-SUMMARY:Mariage Civil - Rufos & Prisca
-LOCATION:Cocody\, Abidjan\, Côte d'Ivoire
-DESCRIPTION:Mariage Civil de Rufos & Prisca. Dress code : Glamour Chic
+DTEND:20270220T180000Z
+SUMMARY:Réception - Rufos & Prisca
+LOCATION:Le Palais de l'Unité\, Abobo-Baoulé\, Abidjan
 END:VEVENT
 END:VCALENDAR
